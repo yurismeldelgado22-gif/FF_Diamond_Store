@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FF Diamond Store &amp; P2P | Ultra Modern Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --ff-gold: #ffaa00;
+            --ff-orange: #ff5500;
+            --ff-cyan: #00f0ff;
+            --ff-dark: #070913;
+            --ff-card: #101424;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--ff-dark);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(255, 170, 0, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(0, 240, 255, 0.14) 0%, transparent 45%),
+                linear-gradient(180deg, rgba(12, 16, 30, 0.95) 0%, rgba(7, 9, 19, 1) 100%);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding-bottom: 96px;
+        }
+        .font-gamer {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .ff-clip {
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+        }
+        .glass-panel {
+            background: rgba(16, 20, 36, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .ff-btn {
+            background: linear-gradient(135deg, #ffbe0b 0%, #ff5500 100%);
+            color: #05060a;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 6px 22px rgba(255, 115, 0, 0.38);
+        }
+        .ff-btn:hover {
+            filter: brightness(1.12);
+            box-shadow: 0 8px 28px rgba(255, 170, 0, 0.55);
+        }
+        .ff-btn:active {
+            transform: scale(0.97);
+        }
+        .ff-btn:disabled {
+            background: #252b3e;
+            color: #6c758f;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        @keyframes floatGlow {
+            0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.7)); }
+            50% { transform: translateY(-6px) scale(1.07); filter: drop-shadow(0 0 18px rgba(0, 240, 255, 1)); }
+        }
+        .diamond-anim {
+            animation: floatGlow 2.8s ease-in-out infinite;
+        }
+        @keyframes vipPulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(255, 196, 0, 0.5), 0 0 24px rgba(255, 72, 0, 0.3); transform: scale(1); }
+            50% { box-shadow: 0 0 18px rgba(255, 215, 64, 0.9), 0 0 32px rgba(0, 240, 255, 0.4); transform: scale(1.03); }
+        }
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-140%) skewX(-22deg); }
+            100% { transform: translateX(260%) skewX(-22deg); }
+        }
+        .vip-badge-anim {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #ffbe0b, #fb5607, #ffbe0b);
+            background-size: 200% 200%;
+            color: #070913;
+            animation: vipPulse 2.2s ease-in-out infinite;
+        }
+        .vip-badge-anim::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 45%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+            animation: shimmerSweep 2.4s infinite;
+        }
+        .plan-card {
+            background: linear-gradient(160deg, rgba(24, 30, 50, 0.96) 0%, rgba(12, 16, 28, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .plan-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 170, 0, 0.5);
+        }
+        .plan-card.selected {
+            border: 1.5px solid var(--ff-gold);
+            background: linear-gradient(160deg, rgba(255, 170, 0, 0.22) 0%, rgba(14, 18, 30, 0.98) 100%);
+            box-shadow: 0 0 26px rgba(255, 170, 0, 0.28);
+        }
+        .pay-tab, .nav-pill {
+            background: rgba(18, 22, 36, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: all 0.2s ease;
+        }
+        .pay-tab.active, .nav-pill.active {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.26), rgba(255, 85, 0, 0.24));
+            border-color: var(--ff-gold);
+            color: var(--ff-gold);
+            box-shadow: 0 0 18px rgba(255, 170, 0, 0.25);
+        }
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-anim {
+            animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .anim-appear {
+            animation: fadeSlideUp 0.3s ease-out forwards;
+        }
+        .protected-field {
+            user-select: all;
+        }
+        ::-webkit-scrollbar {
+            width: 5px; height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #252b3e; border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+
+    <!-- CONTENEDOR DE NOTIFICACIONES ANIMADAS FLOTANTES -->
+    <div id="floatingToastContainer" class="fixed top-16 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none space-y-2.5"></div>
+
+    <!-- HEADER SUPERIOR -->
+    <header class="sticky top-0 z-40 bg-[#070913]/90 backdrop-blur-xl border-b border-amber-500/20 px-3.5 py-2.5">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/30 ff-clip">
+                    <i class="fa-solid fa-fire text-black text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h1 id="brandTitle" class="font-gamer text-sm sm:text-base font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 truncate">
+                            FF DIAMOND STORE &amp; P2P
+                        </h1>
+                        <span id="headerVipBadge" class="hidden vip-badge-anim px-2 py-0.5 rounded-full text-[10px] font-gamer font-black tracking-wider inline-flex items-center gap-1">
+                            <i class="fa-solid fa-crown text-[9px]"></i> VIP
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-gray-300 flex-wrap">
+                        <span id="userDisplayLabel" class="font-semibold text-cyan-300 truncate max-w-[130px]">@Cliente_Web</span>
+                        <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                            <span id="syncStatusText">Conectando...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="settingsBtn" onclick="openSettingsModal()" class="bg-white/5 hover:bg-white/15 border border-white/10 text-gray-200 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Ajustes">
+                    <i class="fa-solid fa-gear text-amber-400"></i>
+                    <span id="settingsBtnLabel" class="hidden sm:inline">Ajustes</span>
+                </button>
+                <button id="adminBtn" onclick="openAdminPanel()" class="hidden bg-red-600/20 border border-red-500 text-red-300 px-2.5 py-2 rounded-xl text-xs font-bold tracking-wider flex items-center gap-1.5 hover:bg-red-600 hover:text-white transition">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>ADMIN</span>
+                    <span id="adminBadge" class="bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-2 sm:px-4">
+
+        <!-- ==================== SECCIÓN 1: TIENDA OFICIAL ==================== -->
+        <div id="section-store" class="anim-appear pt-3">
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#1c152d] via-[#271712] to-[#102533] border border-amber-500/30 p-4 ff-clip shadow-xl mb-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="space-y-1 z-10">
+                        <span class="inline-block bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-widest">
+                            TIENDA OFICIAL • +48% AJUSTADO
+                        </span>
+                        <h2 class="font-gamer text-base sm:text-lg font-extrabold leading-tight text-white">
+                            RECARGA DIAMANTES AL INSTANTE
+                        </h2>
+                        <p class="text-xs text-gray-300">
+                            Elige tu método de pago, selecciona un paquete e ingresa tu ID de Free Fire.
+                        </p>
+                    </div>
+                    <div class="relative flex items-center justify-center w-20 h-20 shrink-0">
+                        <div class="absolute inset-0 bg-cyan-400/20 blur-xl rounded-full"></div>
+                        <svg class="w-16 h-16 diamond-anim z-10" viewBox="0 0 100 100" fill="none">
+                            <polygon points="50,5 90,32 50,95 10,32" fill="url(#ffDiamondGrad)" stroke="#ffffff" stroke-width="2.5"></polygon>
+                            <polygon points="50,5 70,32 50,95 30,32" fill="rgba(255,255,255,0.28)"></polygon>
+                            <polygon points="10,32 90,32 50,45" fill="rgba(0, 240, 255, 0.45)"></polygon>
+                            <defs>
+                                <linearGradient id="ffDiamondGrad" x1="10" y1="5" x2="90" y2="95" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#7ef9ff"></stop>
+                                    <stop offset="0.5" stop-color="#00b4d8"></stop>
+                                    <stop offset="1" stop-color="#0055ff"></stop>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Métodos de pago -->
+            <div class="mb-3">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="bg-amber-500 text-black font-gamer font-black text-xs w-5 h-5 rounded flex items-center justify-center">1</span>
+                    <h3 class="font-gamer text-sm font-bold tracking-wider uppercase text-gray-200">Elige Método de Pago</h3>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setPaymentMethod('movil')" id="tab-movil" class="pay-tab active rounded-xl p-2.5 flex flex-col items-center justify-center gap-1 text-center">
+                        <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                        <span class="text-xs font-bold leading-tight">Saldo Móvil</span>
+                    </button>
+                    <button onclick="setPaymentMethod('banco')" id="tab-banco" class="pay-tab rounded-xl p-2.5 flex flex-col items-center justify-center gap-1 text-center">
+                        <i class="fa-solid fa-building-columns text-lg"></i>
+                        <span class="text-xs font-bold leading-tight">Transferencia</span>
+                    </button>
+                    <button onclick="setPaymentMethod('usdt')" id="tab-usdt" class="pay-tab rounded-xl p-2.5 flex flex-col items-center justify-center gap-1 text-center">
+                        <i class="fa-solid fa-coins text-lg"></i>
+                        <span class="text-xs font-bold leading-tight">USDT TRC20</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paquetes -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-500 text-black font-gamer font-black text-xs w-5 h-5 rounded flex items-center justify-center">2</span>
+                        <h3 class="font-gamer text-sm font-bold tracking-wider uppercase text-gray-200">Selecciona Paquete</h3>
+                    </div>
+                    <span id="currencyTag" class="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">CUP</span>
+                </div>
+                <div id="plansGrid" class="grid grid-cols-2 gap-2.5"></div>
+                <div id="booyahContainer" class="mt-2.5"></div>
+            </div>
+
+            <!-- Datos de compra -->
+            <div id="checkoutZone" class="glass-panel border-amber-500/40 rounded-2xl p-4 shadow-2xl hidden anim-appear mb-5">
+                <div class="flex items-center gap-2 mb-3 pb-2 border-b border-white/10">
+                    <span class="bg-amber-500 text-black font-gamer font-black text-xs w-5 h-5 rounded flex items-center justify-center">3</span>
+                    <h3 class="font-gamer text-sm font-bold tracking-wider uppercase text-amber-400">Datos de Recarga y Pago</h3>
+                </div>
+
+                <div class="bg-black/40 rounded-xl p-3 mb-3 border border-white/5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] text-gray-400 uppercase">Oferta Seleccionada</p>
+                        <p id="selectedOfferName" class="font-gamer text-base font-extrabold text-white">-</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] text-gray-400 uppercase">Total a Pagar (+48%)</p>
+                        <p id="selectedOfferPrice" class="font-gamer text-base font-extrabold text-amber-400">-</p>
+                    </div>
+                </div>
+
+                <div id="paymentDetailsBox" class="space-y-2 mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1">
+                        <i class="fa-solid fa-crosshairs mr-1"></i> ID de tu cuenta Free Fire:
+                    </label>
+                    <input type="number" id="ffPlayerId" placeholder="Ej: 2849104921"
+                        class="w-full bg-[#070913] border border-cyan-500/40 focus:border-cyan-400 rounded-xl px-3.5 py-3 text-white font-gamer text-sm tracking-widest outline-none transition">
+                    <p id="idErrorMsg" class="text-red-400 text-xs mt-1 hidden">
+                        <i class="fa-solid fa-circle-exclamation"></i> Ingresa un ID de Free Fire válido.
+                    </p>
+                </div>
+
+                <button onclick="openProofModal()" class="w-full py-3.5 rounded-xl ff-btn font-gamer text-sm flex items-center justify-center gap-2 ff-clip">
+                    <span>ACEPTAR Y ENVIAR COMPROBANTE</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN 2: MERCADO P2P Y CHAT ==================== -->
+        <div id="section-p2p" class="hidden anim-appear pt-3 space-y-4">
+            <div class="glass-panel border-cyan-500/30 rounded-2xl p-4 ff-clip">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="inline-block bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">
+                            ECOSISTEMA P2P EN TIEMPO REAL
+                        </span>
+                        <h2 class="font-gamer text-lg font-extrabold text-white mt-1">
+                            COMPRA Y VENTA DIRECTA DE JUGADORES
+                        </h2>
+                        <p class="text-xs text-gray-300 mt-1">
+                            Publica tus ofertas para que todos los usuarios las vean instantáneamente. Haz clic en comprar para interactuar mediante chat privado.
+                        </p>
+                    </div>
+                    <div class="shrink-0 bg-white/5 border border-white/10 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-gray-300">
+                        <span id="p2pFeeInfo">Comisión: 5%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crear oferta P2P -->
+            <div class="glass-panel border-amber-500/30 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-gamer text-sm font-bold uppercase text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus"></i> Publicar Oferta P2P en Vivo
+                    </h3>
+                    <span id="offerModeIndicator" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        Escrow Admin
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-300 mb-1">Diamantes a vender</label>
+                        <input type="number" id="p2pDiamondsInput" min="1" placeholder="Ej: 1000"
+                            class="w-full bg-[#070913] border border-white/15 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm font-gamer text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-300 mb-1">Moneda</label>
+                        <select id="p2pCurrencySelect" class="w-full bg-[#070913] border border-white/15 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm font-bold text-amber-300 outline-none">
+                            <option value="USDT TRC20">USDT TRC20</option>
+                            <option value="Saldo Móvil">Saldo Móvil</option>
+                            <option value="CUP Transf.">CUP Transf.</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-300 mb-1">Cantidad a recibir</label>
+                        <input type="text" id="p2pAmountInput" placeholder="Ej: 4.50 o 1200"
+                            class="w-full bg-[#070913] border border-white/15 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm font-gamer text-emerald-300 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-300 mb-1">
+                        Tus datos de pago (Móvil / Wallet / Tarjeta):
+                    </label>
+                    <input type="text" id="p2pDestinationInput" placeholder="Ej: 535XXXXXXX o Wallet TRC20"
+                        class="w-full bg-[#070913] border border-white/15 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <p id="p2pFormError" class="text-red-400 text-xs hidden"></p>
+
+                <button onclick="createP2pOffer()" class="w-full py-3 rounded-xl ff-btn font-gamer text-xs sm:text-sm flex items-center justify-center gap-2 ff-clip">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>PUBLICAR OFERTA P2P INSTANTÁNEA</span>
+                </button>
+            </div>
+
+            <!-- Listado de Ofertas Activas -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-gamer text-sm font-bold uppercase text-white flex items-center gap-2">
+                        <i class="fa-solid fa-store text-cyan-400"></i> Ofertas Activas de la Comunidad
+                    </h3>
+                    <span id="offersCountBadge" class="text-xs font-gamer text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="p2pOffersList" class="space-y-3"></div>
+            </div>
+
+            <!-- Sala de Chat Privado Comprador-Vendedor -->
+            <div id="privateChatContainer" class="hidden glass-panel border-emerald-500/50 rounded-2xl p-4 space-y-3 anim-appear">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div>
+                            <h4 id="privateChatTitle" class="font-gamer text-sm font-bold text-emerald-300">Chat Privado de Oferta</h4>
+                            <p id="privateChatSub" class="text-[11px] text-gray-400">Canal exclusivo comprador y vendedor</p>
+                        </div>
+                    </div>
+                    <button onclick="closePrivateChat()" class="text-xs text-gray-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5">
+                        <i class="fa-solid fa-xmark"></i> Cerrar
+                    </button>
+                </div>
+                <div id="privateMessagesList" class="h-48 overflow-y-auto space-y-2 pr-1 bg-[#070913]/60 rounded-xl p-3 border border-white/5 text-xs"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="privateMsgInput" placeholder="Escribe un mensaje..."
+                        class="flex-1 bg-[#070913] border border-white/15 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    <button onclick="sendPrivateMessage()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-gamer font-bold rounded-xl text-xs transition">
+                        Enviar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN 3: ACCESO VIP ==================== -->
+        <div id="section-vip" class="hidden anim-appear pt-3 space-y-4">
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#2c1b07] via-[#1c162e] to-[#0f2938] border border-amber-400/50 p-4 ff-clip shadow-xl">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1 bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+                            <i class="fa-solid fa-crown"></i> MEMBRESÍA ÉLITE • PRECIOS x3
+                        </span>
+                        <h2 class="font-gamer text-lg font-extrabold text-white mt-1">
+                            BENEFICIOS EXCLUSIVOS VIP
+                        </h2>
+                        <p class="text-xs text-gray-200 mt-1">
+                            0% comisión en P2P, publicación directa con tus datos y logo VIP animado en la plataforma.
+                        </p>
+                    </div>
+                    <div class="w-14 h-14 rounded-2xl vip-badge-anim flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vipCurrentStatusCard" class="glass-panel rounded-2xl p-3.5 flex items-center justify-between gap-2"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div id="vip-plan-30" onclick="selectVipPlan('30')" class="plan-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between ff-clip">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">30 DÍAS</span>
+                            <i class="fa-solid fa-crown text-amber-400"></i>
+                        </div>
+                        <h3 class="font-gamer text-base font-extrabold text-white mt-2">VIP MENSUAL</h3>
+                        <p class="text-xs text-gray-400">Duración: 30 días</p>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs space-y-1">
+                        <p class="flex justify-between"><span class="text-gray-400">Saldo Móvil:</span><strong class="font-gamer text-amber-300">750</strong></p>
+                        <p class="flex justify-between"><span class="text-gray-400">Transferencia:</span><strong class="font-gamer text-cyan-300">2100</strong></p>
+                        <p class="flex justify-between"><span class="text-gray-400">USDT:</span><strong class="font-gamer text-emerald-300">2.40</strong></p>
+                    </div>
+                </div>
+
+                <div id="vip-plan-90" onclick="selectVipPlan('90')" class="plan-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between ff-clip">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">90 DÍAS</span>
+                            <i class="fa-solid fa-crown text-cyan-300"></i>
+                        </div>
+                        <h3 class="font-gamer text-base font-extrabold text-white mt-2">VIP TRIMESTRAL</h3>
+                        <p class="text-xs text-gray-400">Duración: 90 días</p>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs space-y-1">
+                        <p class="flex justify-between"><span class="text-gray-400">Saldo Móvil:</span><strong class="font-gamer text-amber-300">1800</strong></p>
+                        <p class="flex justify-between"><span class="text-gray-400">Transferencia:</span><strong class="font-gamer text-cyan-300">5400</strong></p>
+                        <p class="flex justify-between"><span class="text-gray-400">USDT:</span><strong class="font-gamer text-emerald-300">6.30</strong></p>
+                    </div>
+                </div>
+
+                <div id="vip-plan-365" onclick="selectVipPlan('365')" class="plan-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between ff-clip">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500/25 text-orange-300">365 DÍAS</span>
+                            <i class="fa-solid fa-gem text-amber-400"></i>
+                        </div>
+                        <h3 class="font-gamer text-base font-extrabold text-white mt-2">VIP ANUAL</h3>
+                        <p class="text-xs text-gray-400">Duración: 365 días</p>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs space-y-1">
+                        <p class="flex justify-between"><span class="text-gray-400">Saldo Móvil:</span><strong class="font-gamer text-amber-300">6300</strong></p>
+                        <p class="flex justify-between"><span class="text-gray-400">Transferencia:</span><strong class="font-gamer text-cyan-300">18900</strong></p>
+                        <p class="flex justify-between"><span class="text-gray-400">USDT:</span><strong class="font-gamer text-emerald-300">23.10</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vipCheckoutBox" class="hidden glass-panel border-amber-400/40 rounded-2xl p-4 space-y-3 anim-appear">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                    <div>
+                        <p class="text-[11px] text-gray-400 uppercase">Plan VIP Seleccionado</p>
+                        <p id="vipSelectedPlanLabel" class="font-gamer text-base font-extrabold text-amber-300">-</p>
+                    </div>
+                    <span id="vipSelectedAmountBadge" class="font-gamer text-sm font-black text-cyan-300 bg-cyan-500/10 px-3 py-1 rounded-lg border border-cyan-500/30">-</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-300 mb-1.5">Método de pago:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setVipPayMethod('movil')" id="vip-tab-movil" class="pay-tab active rounded-xl py-2 px-2 text-xs font-bold">Saldo Móvil</button>
+                        <button type="button" onclick="setVipPayMethod('banco')" id="vip-tab-banco" class="pay-tab rounded-xl py-2 px-2 text-xs font-bold">Transferencia</button>
+                        <button type="button" onclick="setVipPayMethod('usdt')" id="vip-tab-usdt" class="pay-tab rounded-xl py-2 px-2 text-xs font-bold">USDT</button>
+                    </div>
+                </div>
+
+                <div id="vipPaymentInstructionsBox" class="space-y-2"></div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-cyan-300 mb-1">ID de transferencia:</label>
+                    <input type="text" id="vipTxIdInput" placeholder="Ej: TX-984312049"
+                        class="w-full bg-[#070913] border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Captura de pantalla (obligatoria):</label>
+                    <label class="block border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-3 text-center cursor-pointer bg-[#070913] transition">
+                        <input type="file" id="vipScreenshotInput" accept="image/*" class="hidden" onchange="handleVipScreenshotUpload(event)">
+                        <div id="vipUploadPlaceholder">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-amber-400 mb-1"></i>
+                            <p class="text-xs font-bold text-white">Toca para adjuntar captura</p>
+                        </div>
+                        <div id="vipPreviewContainer" class="hidden">
+                            <img id="vipScreenshotPreview" src="" alt="Captura VIP" class="max-h-36 mx-auto rounded-lg object-contain">
+                            <p class="text-[11px] text-emerald-400 font-bold mt-1"><i class="fa-solid fa-check-circle"></i> Captura lista</p>
+                        </div>
+                    </label>
+                </div>
+
+                <p id="vipFormError" class="text-red-400 text-xs hidden"></p>
+
+                <button id="submitVipBtn" disabled onclick="submitVipRequest()" class="w-full py-3.5 rounded-xl ff-btn font-gamer text-sm flex items-center justify-center gap-2 ff-clip">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>ADQUIRIR MEMBRESÍA VIP</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN 4: CHAT GLOBAL Y COMUNIDAD ==================== -->
+        <div id="section-chat" class="hidden anim-appear pt-3 space-y-4">
+            <div class="glass-panel border-cyan-500/30 rounded-2xl p-4 ff-clip">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="inline-block bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">
+                            SALA COMUNITARIA EN VIVO
+                        </span>
+                        <h2 class="font-gamer text-lg font-extrabold text-white mt-1">
+                            CHAT GLOBAL MULTIPLATAFORMA
+                        </h2>
+                        <p class="text-xs text-gray-300 mt-0.5">
+                            Chatea en tiempo real con todos los jugadores conectados en la plataforma.
+                        </p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-lg shrink-0">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 space-y-3">
+                <div id="globalMessagesList" class="h-72 overflow-y-auto space-y-2.5 pr-2 bg-[#070913]/70 rounded-xl p-3.5 border border-white/5 text-xs"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="globalMsgInput" placeholder="Escribe un mensaje a la comunidad..."
+                        class="flex-1 bg-[#070913] border border-white/15 focus:border-cyan-400 rounded-xl px-3.5 py-3 text-xs text-white outline-none">
+                    <button onclick="sendGlobalMessage()" class="px-5 py-3 bg-cyan-400 hover:bg-cyan-300 text-black font-gamer font-extrabold rounded-xl text-xs transition">
+                        Enviar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN 5: NOTIFICACIONES DEL USUARIO ==================== -->
+        <div id="section-notifications" class="hidden anim-appear pt-3 space-y-4">
+            <div class="glass-panel border-amber-500/30 rounded-2xl p-4 ff-clip">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="inline-block bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">
+                            HISTORIAL Y ESTADO EN VIVO
+                        </span>
+                        <h2 class="font-gamer text-lg font-extrabold text-white mt-1">
+                            MIS NOTIFICACIONES Y COMPRAS
+                        </h2>
+                        <p class="text-xs text-gray-300 mt-0.5">
+                            Refleja cada compra, oferta y gestión en tiempo real.
+                        </p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 text-lg shrink-0">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div id="userNotificationsList" class="space-y-3"></div>
+        </div>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#070913]/95 backdrop-blur-xl border-t border-amber-500/25 px-2 py-2 shadow-[0_-8px_24px_rgba(0,0,0,0.7)]">
+        <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1">
+            <button id="nav-store" onclick="switchSection('store')" class="nav-pill active rounded-xl py-2 px-1 text-[10px] font-gamer font-bold flex flex-col items-center justify-center gap-1">
+                <i class="fa-solid fa-gem text-xs"></i>
+                <span>TIENDA</span>
+            </button>
+            <button id="nav-p2p" onclick="switchSection('p2p')" class="nav-pill rounded-xl py-2 px-1 text-[10px] font-gamer font-bold flex flex-col items-center justify-center gap-1">
+                <i class="fa-solid fa-right-left text-xs"></i>
+                <span>P2P</span>
+            </button>
+            <button id="nav-vip" onclick="switchSection('vip')" class="nav-pill rounded-xl py-2 px-1 text-[10px] font-gamer font-bold flex flex-col items-center justify-center gap-1">
+                <i class="fa-solid fa-crown text-amber-400 text-xs"></i>
+                <span>VIP</span>
+            </button>
+            <button id="nav-chat" onclick="switchSection('chat')" class="nav-pill rounded-xl py-2 px-1 text-[10px] font-gamer font-bold flex flex-col items-center justify-center gap-1">
+                <i class="fa-solid fa-comments text-cyan-400 text-xs"></i>
+                <span>CHAT</span>
+            </button>
+            <button id="nav-notifications" onclick="switchSection('notifications')" class="nav-pill relative rounded-xl py-2 px-1 text-[10px] font-gamer font-bold flex flex-col items-center justify-center gap-1">
+                <i class="fa-solid fa-bell text-amber-400 text-xs"></i>
+                <span>AVISOS</span>
+                <span id="userNotifBadge" class="hidden absolute top-1 right-2 bg-amber-500 text-black text-[9px] font-black px-1.5 rounded-full">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL AJUSTES ==================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel border-amber-500/40 rounded-2xl w-full max-w-md p-5 relative space-y-4 anim-appear">
+            <button onclick="closeSettingsModal()" class="absolute top-3.5 right-3.5 text-gray-400 hover:text-white w-8 h-8 rounded-full bg-white/5 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h3 class="font-gamer text-base font-bold text-white uppercase">Ajustes y Soporte</h3>
+                    <p class="text-xs text-gray-400">Soporte directo 24/7</p>
+                </div>
+            </div>
+
+            <div class="bg-[#070913] border border-cyan-500/30 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-headset"></i> Soporte 24/7
+                    </span>
+                    <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">ONLINE</span>
+                </div>
+                <p class="text-xs text-gray-300">
+                    ¿Dudas con una orden o transacción P2P? Contacta al administrador en Telegram.
+                </p>
+                <a href="https://t.me/Yuri90909090" target="_blank" rel="noopener noreferrer"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 hover:brightness-110 text-black font-gamer font-black text-xs flex items-center justify-center gap-2 transition">
+                    <i class="fa-brands fa-telegram text-base"></i>
+                    <span>SOPORTE 24/7 • @Yuri90909090</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CAPTURA TIENDA ==================== -->
+    <div id="proofModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel border-amber-500/50 rounded-2xl w-full max-w-md p-5 relative shadow-2xl anim-appear">
+            <button onclick="closeProofModal()" class="absolute top-3.5 right-3.5 text-gray-400 hover:text-white w-8 h-8 rounded-full bg-white/5 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 text-amber-400 flex items-center justify-center mx-auto mb-2 text-xl">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <h3 class="font-gamer text-base font-bold text-white uppercase">Comprobante de Pago</h3>
+                <p class="text-xs text-gray-300 mt-1">Adjunta la captura de tu transferencia para verificar la orden.</p>
+            </div>
+
+            <label for="screenshotInput" class="block border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-4 text-center cursor-pointer bg-[#070913] transition mb-3">
+                <input type="file" id="screenshotInput" accept="image/*" class="hidden" onchange="handleScreenshotUpload(event)">
+                <div id="uploadPlaceholder" class="py-3">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-400 mb-2"></i>
+                    <p class="text-xs font-bold text-white">Toca para seleccionar captura</p>
+                </div>
+                <div id="previewContainer" class="hidden">
+                    <img id="screenshotPreview" src="" alt="Captura" class="max-h-48 mx-auto rounded-lg border border-white/20 object-contain">
+                    <p class="text-[11px] text-emerald-400 font-bold mt-2"><i class="fa-solid fa-circle-check"></i> Captura cargada</p>
+                </div>
+            </label>
+
+            <p id="screenshotRequiredAlert" class="text-center text-xs text-red-400 font-semibold mb-3">
+                * Debes adjuntar la captura para continuar.
+            </p>
+
+            <button id="confirmOrderBtn" disabled onclick="submitOrder()" class="w-full py-3.5 rounded-xl ff-btn font-gamer text-sm flex items-center justify-center gap-2 ff-clip">
+                <i class="fa-solid fa-check-double"></i>
+                <span>ACEPTAR Y ENVIAR ORDEN</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CONFIRMACIÓN ==================== -->
+    <div id="infoModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel border-emerald-500/50 rounded-2xl w-full max-w-sm p-6 text-center shadow-2xl anim-appear">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto mb-3 text-3xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 id="infoModalTitle" class="font-gamer text-lg font-extrabold text-white uppercase">¡Operación Exitosa!</h3>
+            <p id="infoModalMessage" class="text-sm text-gray-300 mt-2 leading-relaxed"></p>
+            <button onclick="closeInfoModal()" class="mt-5 w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-gamer font-bold text-sm uppercase transition">
+                ENTENDIDO
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== PANEL ADMINISTRADOR ==================== -->
+    <div id="adminPanelModal" class="fixed inset-0 z-50 bg-[#05070f] hidden overflow-y-auto">
+        <div class="sticky top-0 bg-[#0f1424] border-b border-red-500/30 px-4 py-3.5 flex items-center justify-between z-10">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-user-shield text-red-500 text-lg"></i>
+                <div>
+                    <h2 class="font-gamer text-sm font-bold text-white">PANEL DE ADMINISTRADOR</h2>
+                    <p class="text-[11px] text-gray-400">@Yuri90909090 • Control Total Sincronizado</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="resetEntireDatabaseSystem()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Limpiar Todo el Sistema
+                </button>
+                <button onclick="closeAdminPanel()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+
+        <div class="p-4 max-w-4xl mx-auto space-y-6 pb-16">
+            <section class="space-y-2.5">
+                <h3 class="font-gamer text-xs font-bold uppercase text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-gem"></i> Órdenes de Tienda (<span id="adminOrdersCount">0</span>)
+                </h3>
+                <div id="adminOrdersList" class="space-y-3"></div>
+            </section>
+
+            <section class="space-y-2.5">
+                <h3 class="font-gamer text-xs font-bold uppercase text-cyan-400 flex items-center gap-2">
+                    <i class="fa-solid fa-right-left"></i> Ofertas y Pagos P2P (<span id="adminP2pCount">0</span>)
+                </h3>
+                <div id="adminP2pList" class="space-y-3"></div>
+            </section>
+
+            <section class="space-y-2.5">
+                <h3 class="font-gamer text-xs font-bold uppercase text-yellow-300 flex items-center gap-2">
+                    <i class="fa-solid fa-crown"></i> Solicitudes VIP (<span id="adminVipCount">0</span>)
+                </h3>
+                <div id="adminVipList" class="space-y-3"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- TOAST INFERIOR -->
+    <div id="copyToast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-amber-500 text-black font-bold text-xs px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        ¡Copiado al portapapeles!
+    </div>
+
+    <!-- ==================== FIREBASE + LÓGICA COMPLETA ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            getDocs,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdWakj6QCbTX_ZBz770iySXbr-_SipxAk",
+            authDomain: "ff-diamond-store-39524-dbc67.firebaseapp.com",
+            projectId: "ff-diamond-store-39524-dbc67",
+            storageBucket: "ff-diamond-store-39524-dbc67.firebasestorage.app",
+            messagingSenderId: "468642456319",
+            appId: "1:468642456319:web:e198dd9e6da5d2561222ca",
+            measurementId: "G-VCRF47G5VW"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const FIXED_CONFIG = Object.freeze({
+            ADMIN_USERNAME: 'Yuri90909090',
+            MOBILE_NUMBER: '53641977',
+            BANK_CARD: '9205959877778028',
+            USDT_WALLET: '0x05D10c992a5BF5f75DE108AaDcf9cA857263b7e8',
+            OFFICIAL_PRICE_FACTOR: 1.48
+        });
+
+        function applyOfficialPriceMarkup(baseVal) {
+            const calculated = baseVal * FIXED_CONFIG.OFFICIAL_PRICE_FACTOR;
+            return Number.isInteger(baseVal) ? Math.round(calculated) : Number(calculated.toFixed(2));
+        }
+
+        const BASE_CATALOG = {
+            movil: {
+                plans: [
+                    { id: 'm1', diamonds: 110, basePrice: 200 },
+                    { id: 'm2', diamonds: 220, basePrice: 400 },
+                    { id: 'm3', diamonds: 360, basePrice: 600 },
+                    { id: 'm4', diamonds: 480, basePrice: 800 },
+                    { id: 'm5', diamonds: 600, basePrice: 1000 },
+                    { id: 'm6', diamonds: 710, basePrice: 1200 }
+                ],
+                booyah: { id: 'mb', basePrice: 400 }
+            },
+            banco: {
+                plans: [
+                    { id: 'b1', diamonds: 110, basePrice: 500 },
+                    { id: 'b2', diamonds: 220, basePrice: 1000 },
+                    { id: 'b3', diamonds: 360, basePrice: 1500 },
+                    { id: 'b4', diamonds: 480, basePrice: 2000 },
+                    { id: 'b5', diamonds: 600, basePrice: 2500 },
+                    { id: 'b6', diamonds: 710, basePrice: 3000 }
+                ],
+                booyah: { id: 'bb', basePrice: 1000 }
+            },
+            usdt: {
+                plans: [
+                    { id: 'u1', diamonds: 710, basePrice: 2.5 },
+                    { id: 'u2', diamonds: 1450, basePrice: 5 },
+                    { id: 'u3', diamonds: 3020, basePrice: 10 },
+                    { id: 'u4', diamonds: 6210, basePrice: 20 },
+                    { id: 'u5', diamonds: 12550, basePrice: 40 },
+                    { id: 'u6', diamonds: 26110, basePrice: 80 },
+                    { id: 'u7', diamonds: 42810, basePrice: 105 }
+                ],
+                booyah: { id: 'ub', basePrice: 1 }
+            }
+        };
+
+        const VIP_PLANS = {
+            '30': { days: 30, name: 'VIP Mensual (30 días)', prices: { movil: '750', banco: '2100', usdt: '2.40' } },
+            '90': { days: 90, name: 'VIP Trimestral (90 días)', prices: { movil: '1800', banco: '5400', usdt: '6.30' } },
+            '365': { days: 365, name: 'VIP Anual (365 días)', prices: { movil: '6300', banco: '18900', usdt: '23.10' } }
+        };
+
+        const state = {
+            section: 'store',
+            paymentMethod: 'movil',
+            selectedStoreOffer: null,
+            storeScreenshotBase64: null,
+            selectedVipPlan: '30',
+            vipPayMethod: 'movil',
+            vipScreenshotBase64: null,
+            activeChatOfferId: null,
+            currentUser: 'Cliente_Web',
+            isAdmin: false,
+            cloudConnected: false,
+            orders: [],
+            p2pOffers: [],
+            vipRequests: [],
+            vipUsersMap: {},
+            globalMessages: [],
+            privateMessages: []
+        };
+
+        function normalizeUsername(name) {
+            return String(name || 'Cliente_Web').replace(/^@/, '').trim() || 'Cliente_Web';
+        }
+
+        function isCurrentUserVip() {
+            const record = state.vipUsersMap[state.currentUser.toLowerCase()];
+            if (!record) return false;
+            if (!record.expiresAt) return true;
+            return Number(record.expiresAt) > Date.now();
+        }
+
+        function getFormattedPrice(method, basePrice) {
+            const finalVal = applyOfficialPriceMarkup(basePrice);
+            if (method === 'movil') return `${finalVal} CUP Saldo`;
+            if (method === 'banco') return `${finalVal} CUP Transf.`;
+            return `${finalVal} USDT`;
+        }
+
+        function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('copyToast');
+            el.textContent = msg;
+            el.style.opacity = '1';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+        }
+
+        // Sistema de notificaciones flotantes animadas en tiempo real
+        function pushAnimatedToast(title, desc, iconClass = 'fa-bell text-amber-400') {
+            const container = document.getElementById('floatingToastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'glass-panel border-amber-400/50 rounded-2xl p-3.5 shadow-2xl flex items-start gap-3 toast-anim pointer-events-auto';
+            toast.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-base">
+                    <i class="fa-solid ${iconClass}"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-gamer text-xs font-extrabold text-white truncate">${title}</p>
+                    <p class="text-[11px] text-gray-300 mt-0.5 leading-snug">${desc}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-white text-xs px-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-10px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 6000);
+        }
+
+        function showInfoModal(title, message) {
+            document.getElementById('infoModalTitle').textContent = title;
+            document.getElementById('infoModalMessage').textContent = message;
+            document.getElementById('infoModal').classList.remove('hidden');
+        }
+        window.closeInfoModal = function() {
+            document.getElementById('infoModal').classList.add('hidden');
+        };
+
+        // Navegación
+        window.switchSection = function(sec) {
+            state.section = sec;
+            ['store', 'p2p', 'vip', 'chat', 'notifications'].forEach((id) => {
+                document.getElementById(`section-${id}`).classList.toggle('hidden', id !== sec);
+                document.getElementById(`nav-${id}`).classList.toggle('active', id === sec);
+            });
+            if (sec === 'p2p') renderP2pSection();
+            if (sec === 'vip') renderVipSection();
+            if (sec === 'notifications') renderUserNotifications();
+            if (sec === 'chat') {
+                const list = document.getElementById('globalMessagesList');
+                if (list) list.scrollTop = list.scrollHeight;
+            }
+        };
+
+        window.openSettingsModal = () => document.getElementById('settingsModal').classList.remove('hidden');
+        window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+
+        // Tienda
+        window.setPaymentMethod = function(method) {
+            state.paymentMethod = method;
+            state.selectedStoreOffer = null;
+            document.getElementById('checkoutZone').classList.add('hidden');
+            ['movil', 'banco', 'usdt'].forEach((m) => {
+                document.getElementById(`tab-${m}`).classList.toggle('active', m === method);
+            });
+            renderStoreCatalog();
+        };
+
+        function renderStoreCatalog() {
+            const cat = BASE_CATALOG[state.paymentMethod];
+            document.getElementById('currencyTag').textContent = state.paymentMethod === 'usdt' ? 'USDT TRC20' : 'CUP';
+            const grid = document.getElementById('plansGrid');
+            grid.innerHTML = '';
+
+            cat.plans.forEach((plan) => {
+                const price = getFormattedPrice(state.paymentMethod, plan.basePrice);
+                const title = `${plan.diamonds.toLocaleString()} Diamantes`;
+                const card = document.createElement('div');
+                card.id = `card-${plan.id}`;
+                card.className = 'plan-card rounded-xl p-3 cursor-pointer flex flex-col justify-between ff-clip';
+                card.onclick = () => selectStoreOffer(plan.id, title, price);
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-cyan-500/15 text-cyan-300 text-[10px] font-bold px-2 py-0.5 rounded">RECARGA</span>
+                        <i class="fa-solid fa-gem text-cyan-400 text-sm"></i>
+                    </div>
+                    <div class="my-1">
+                        <p class="font-gamer text-lg font-black text-white leading-none">${plan.diamonds.toLocaleString()}</p>
+                        <p class="text-xs text-gray-400">Diamantes</p>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between">
+                        <span class="font-gamer text-sm font-bold text-amber-400">${price}</span>
+                        <span class="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-[10px] text-gray-300"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const booyahPrice = getFormattedPrice(state.paymentMethod, cat.booyah.basePrice);
+            document.getElementById('booyahContainer').innerHTML = `
+                <div id="card-${cat.booyah.id}" onclick="selectStoreOffer('${cat.booyah.id}', 'PASE BOOYAH', '${booyahPrice}')"
+                    class="plan-card rounded-xl p-3.5 cursor-pointer flex items-center justify-between ff-clip">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-400 to-red-600 flex items-center justify-center text-black font-bold">
+                            <i class="fa-solid fa-crown text-base"></i>
+                        </div>
+                        <div>
+                            <span class="font-gamer text-sm font-black text-amber-300">PASE BOOYAH</span>
+                            <p class="text-[11px] text-gray-300">Pase oficial con +48% ajustado</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-gamer text-base font-black text-cyan-300">${booyahPrice}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectStoreOffer(id, title, price) {
+            state.selectedStoreOffer = { id, title, price };
+            document.querySelectorAll('#section-store .plan-card').forEach((el) => el.classList.remove('selected'));
+            const active = document.getElementById(`card-${id}`);
+            if (active) active.classList.add('selected');
+
+            document.getElementById('checkoutZone').classList.remove('hidden');
+            document.getElementById('selectedOfferName').textContent = title;
+            document.getElementById('selectedOfferPrice').textContent = price;
+            
+            let payHtml = '';
+            if (state.paymentMethod === 'movil') {
+                payHtml = `<div class="bg-[#070913] p-3 rounded-xl border border-amber-500/30 text-xs"><p class="text-gray-400 font-bold mb-1">Saldo Móvil:</p><div class="flex justify-between bg-black/50 p-2 rounded"><span class="font-gamer text-amber-400 protected-field">${FIXED_CONFIG.MOBILE_NUMBER}</span><button type="button" onclick="window.copyValue('${FIXED_CONFIG.MOBILE_NUMBER}')" class="text-amber-300 font-bold">Copiar</button></div></div>`;
+            } else if (state.paymentMethod === 'banco') {
+                payHtml = `<div class="bg-[#070913] p-3 rounded-xl border border-amber-500/30 text-xs space-y-2"><p class="text-gray-400 font-bold">Tarjeta:</p><div class="flex justify-between bg-black/50 p-2 rounded"><span class="font-gamer text-amber-400 protected-field">${FIXED_CONFIG.BANK_CARD}</span><button type="button" onclick="window.copyValue('${FIXED_CONFIG.BANK_CARD}')" class="text-amber-300 font-bold">Copiar</button></div></div>`;
+            } else {
+                payHtml = `<div class="bg-[#070913] p-3 rounded-xl border border-emerald-500/30 text-xs"><p class="text-gray-400 font-bold mb-1">USDT TRC20 Wallet:</p><div class="flex justify-between bg-black/50 p-2 rounded gap-2"><span class="font-mono text-emerald-400 break-all protected-field">${FIXED_CONFIG.USDT_WALLET}</span><button type="button" onclick="window.copyValue('${FIXED_CONFIG.USDT_WALLET}')" class="text-emerald-300 font-bold shrink-0">Copiar</button></div></div>`;
+            }
+            document.getElementById('paymentDetailsBox').innerHTML = payHtml;
+            document.getElementById('checkoutZone').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        window.copyValue = (val) => {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(()=>{});
+            showToast('¡Copiado al portapapeles!');
+        };
+
+        window.openProofModal = function() {
+            const ffId = document.getElementById('ffPlayerId').value.trim();
+            if (!ffId || ffId.length < 5) {
+                document.getElementById('idErrorMsg').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('idErrorMsg').classList.add('hidden');
+            state.storeScreenshotBase64 = null;
+            document.getElementById('screenshotInput').value = '';
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('previewContainer').classList.add('hidden');
+            document.getElementById('confirmOrderBtn').disabled = true;
+            document.getElementById('proofModal').classList.remove('hidden');
+        };
+        window.closeProofModal = () => document.getElementById('proofModal').classList.add('hidden');
+
+        window.handleScreenshotUpload = async function(event) {
+            const file = event.target.files[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            try {
+                state.storeScreenshotBase64 = await compressImageFile(file);
+                document.getElementById('screenshotPreview').src = state.storeScreenshotBase64;
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+                document.getElementById('previewContainer').classList.remove('hidden');
+                document.getElementById('confirmOrderBtn').disabled = false;
+            } catch(_) { showToast('Error al procesar imagen'); }
+        };
+
+        window.submitOrder = async function() {
+            if (!state.storeScreenshotBase64 || !state.selectedStoreOffer) return;
+            const ffId = document.getElementById('ffPlayerId').value.trim();
+            const orderId = `ORD-${Date.now()}`;
+            const orderDoc = {
+                id: orderId,
+                playerId: ffId,
+                telegramUser: state.currentUser,
+                offerTitle: state.selectedStoreOffer.title,
+                price: state.selectedStoreOffer.price,
+                method: state.paymentMethod,
+                screenshot: state.storeScreenshotBase64,
+                timestamp: new Date().toLocaleString(),
+                createdAt: Date.now(),
+                status: 'Pendiente',
+                dismissedByAdmin: false
+            };
+
+            try {
+                await setDoc(doc(db, 'store_orders', orderId), orderDoc);
+                window.closeProofModal();
+                document.getElementById('ffPlayerId').value = '';
+                document.getElementById('checkoutZone').classList.add('hidden');
+                showInfoModal('¡Orden Enviada!', 'Tu compra ha sido registrada y enviada al administrador en tiempo real.');
+                pushAnimatedToast('Compra Registrada', `Orden de ${orderDoc.offerTitle} enviada exitosamente.`, 'fa-gem text-amber-400');
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        // Mercado P2P
+        window.createP2pOffer = async function() {
+            const diamonds = Number(document.getElementById('p2pDiamondsInput').value);
+            const currency = document.getElementById('p2pCurrencySelect').value;
+            const amount = document.getElementById('p2pAmountInput').value.trim();
+            const destination = document.getElementById('p2pDestinationInput').value.trim();
+            const errEl = document.getElementById('p2pFormError');
+
+            if (!diamonds || diamonds <= 0 || !amount || !destination) {
+                errEl.textContent = 'Completa todos los campos correctamente.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const isVip = isCurrentUserVip();
+            const offerId = `P2P-${Date.now()}-${Math.floor(Math.random()*1000)}`;
+            const newOffer = {
+                id: offerId,
+                sellerUsername: state.currentUser,
+                sellerIsVip: isVip,
+                diamonds: diamonds,
+                currency: currency,
+                amountToReceive: amount,
+                sellerDestination: destination,
+                status: 'open',
+                buyerUsername: null,
+                createdAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(db, 'p2p_offers', offerId), newOffer);
+                document.getElementById('p2pDiamondsInput').value = '';
+                document.getElementById('p2pAmountInput').value = '';
+                document.getElementById('p2pDestinationInput').value = '';
+                showToast('¡Oferta P2P publicada en tiempo real!');
+                pushAnimatedToast('Nueva Oferta P2P', `@${state.currentUser} publicó ${diamonds} diamantes.`, 'fa-store text-cyan-400');
+            } catch(err) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+        };
+
+        window.deleteP2pOffer = async function(offerId) {
+            try {
+                await deleteDoc(doc(db, 'p2p_offers', offerId));
+                showToast('Oferta eliminada');
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        window.buyP2pOffer = async function(offerId) {
+            const offer = state.p2pOffers.find(o => o.id === offerId);
+            if (!offer) return;
+            if (offer.sellerUsername.toLowerCase() === state.currentUser.toLowerCase()) {
+                showInfoModal('Aviso', 'No puedes comprar tu propia oferta.');
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'p2p_offers', offerId), {
+                    buyerUsername: state.currentUser,
+                    status: 'en_proceso'
+                });
+                state.activeChatOfferId = offerId;
+                switchSection('p2p');
+                renderPrivateChat();
+                showInfoModal('¡Transacción Iniciada!', 'Se ha abierto automáticamente un chat privado con el vendedor.');
+                pushAnimatedToast('Chat P2P Abierto', `Compraste ${offer.diamonds} 💎 a @${offer.sellerUsername}`, 'fa-comments text-emerald-400');
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        window.openPrivateChatForOffer = function(offerId) {
+            state.activeChatOfferId = offerId;
+            renderPrivateChat();
+        };
+        window.closePrivateChat = function() {
+            state.activeChatOfferId = null;
+            document.getElementById('privateChatContainer').classList.add('hidden');
+        };
+
+        window.sendPrivateMessage = async function() {
+            const input = document.getElementById('privateMsgInput');
+            const text = input.value.trim();
+            if (!text || !state.activeChatOfferId) return;
+
+            const msgId = `MSG-${Date.now()}`;
+            const msgDoc = {
+                id: msgId,
+                offerId: state.activeChatOfferId,
+                sender: state.currentUser,
+                text: text,
+                createdAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(db, 'private_messages', msgId), msgDoc);
+                input.value = '';
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        function renderPrivateChat() {
+            const container = document.getElementById('privateChatContainer');
+            if (!state.activeChatOfferId) {
+                container.classList.add('hidden');
+                return;
+            }
+            const offer = state.p2pOffers.find(o => o.id === state.activeChatOfferId);
+            if (!offer) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            document.getElementById('privateChatTitle').textContent = `Chat P2P: ${offer.diamonds} 💎 (${offer.amountToReceive} ${offer.currency})`;
+            document.getElementById('privateChatSub').textContent = `Vendedor: @${offer.sellerUsername} | Comprador: @${offer.buyerUsername || 'Esperando comprador...'}`;
+
+            const list = document.getElementById('privateMessagesList');
+            const msgs = state.privateMessages.filter(m => m.offerId === state.activeChatOfferId);
+            msgs.sort((a,b) => a.createdAt - b.createdAt);
+
+            list.innerHTML = msgs.length === 0
+                ? `<p class="text-center text-gray-500 py-4">Inicia la conversación para coordinar el pago y entrega.</p>`
+                : msgs.map(m => {
+                    const isMe = m.sender.toLowerCase() === state.currentUser.toLowerCase();
+                    return `
+                        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                            <span class="text-[10px] text-gray-400 mb-0.5">@${m.sender}</span>
+                            <div class="px-3 py-2 rounded-xl max-w-[80%] ${isMe ? 'bg-amber-500/20 border border-amber-500/40 text-white' : 'bg-white/10 text-gray-200'}">
+                                ${m.text}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function renderP2pSection() {
+            const listEl = document.getElementById('p2pOffersList');
+            const openOffers = state.p2pOffers.filter(o => o.status !== 'Rechazado' && o.status !== 'completado');
+            document.getElementById('offersCountBadge').textContent = String(openOffers.length);
+
+            if (openOffers.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-panel rounded-2xl p-8 text-center text-gray-400 text-sm">
+                        <i class="fa-solid fa-box-open text-2xl mb-2 text-cyan-400/60 block"></i>
+                        No hay ofertas P2P activas en este momento. ¡Publica una arriba!
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = openOffers.map(offer => {
+                    const isOwner = offer.sellerUsername.toLowerCase() === state.currentUser.toLowerCase();
+                    const vipTag = offer.sellerIsVip ? `<span class="vip-badge-anim px-2 py-0.5 rounded-full text-[10px] font-gamer font-black inline-flex items-center gap-1"><i class="fa-solid fa-crown text-[9px]"></i> VIP</span>` : '';
+                    return `
+                        <div class="glass-panel border-white/10 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-gamer text-sm font-bold text-white">@${offer.sellerUsername}</span>
+                                        ${vipTag}
+                                    </div>
+                                    <p class="font-gamer text-lg font-black text-cyan-300 mt-1">
+                                        ${Number(offer.diamonds).toLocaleString()} Diamantes <span class="text-xs text-gray-400">→</span> <span class="text-amber-400">${offer.amountToReceive} ${offer.currency}</span>
+                                    </p>
+                                    <p class="text-xs text-gray-300 mt-1"><strong class="text-gray-400">Pago a:</strong> <span class="font-mono text-cyan-200">${offer.sellerDestination}</span></p>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                    ${offer.status}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                                ${!isOwner ? `
+                                    <button onclick="buyP2pOffer('${offer.id}')" class="px-4 py-2 rounded-xl ff-btn font-gamer text-xs ff-clip">
+                                        <i class="fa-solid fa-cart-shopping mr-1"></i> COMPRAR Y ABRIR CHAT
+                                    </button>
+                                ` : `
+                                    <button onclick="openPrivateChatForOffer('${offer.id}')" class="px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-gamer text-xs font-bold">
+                                        <i class="fa-solid fa-comments mr-1"></i> VER CHAT DE OFERTA
+                                    </button>
+                                `}
+
+                                ${(isOwner || state.isAdmin) ? `
+                                    <button onclick="deleteP2pOffer('${offer.id}')" class="px-3 py-2 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 text-xs font-bold transition">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            renderPrivateChat();
+        }
+
+        // Chat Global
+        window.sendGlobalMessage = async function() {
+            const input = document.getElementById('globalMsgInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const msgId = `GMSG-${Date.now()}`;
+            const docData = { id: msgId, sender: state.currentUser, text: text, createdAt: Date.now() };
+            try {
+                await setDoc(doc(db, 'global_chat', msgId), docData);
+                input.value = '';
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        function renderGlobalChat() {
+            const list = document.getElementById('globalMessagesList');
+            if (!list) return;
+            const msgs = [...state.globalMessages].sort((a,b) => a.createdAt - b.createdAt);
+            list.innerHTML = msgs.length === 0
+                ? `<p class="text-center text-gray-500 py-6">¡Sé el primero en saludar en el chat global!</p>`
+                : msgs.map(m => {
+                    const isMe = m.sender.toLowerCase() === state.currentUser.toLowerCase();
+                    return `
+                        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                            <span class="text-[10px] text-gray-400 mb-0.5">@${m.sender}</span>
+                            <div class="px-3 py-2 rounded-xl max-w-[85%] ${isMe ? 'bg-cyan-500/20 border border-cyan-400/40 text-white' : 'bg-white/10 text-gray-200'}">
+                                ${m.text}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            if (state.section === 'chat') list.scrollTop = list.scrollHeight;
+        }
+
+        // Membresía VIP
+        window.selectVipPlan = function(daysKey) {
+            state.selectedVipPlan = daysKey;
+            ['30','90','365'].forEach(k => document.getElementById(`vip-plan-${k}`).classList.toggle('selected', k === daysKey));
+            document.getElementById('vipCheckoutBox').classList.remove('hidden');
+            updateVipCheckoutUI();
+        };
+
+        window.setVipPayMethod = function(m) {
+            state.vipPayMethod = m;
+            ['movil','banco','usdt'].forEach(x => document.getElementById(`vip-tab-${x}`).classList.toggle('active', x === m));
+            updateVipCheckoutUI();
+        };
+
+        function updateVipCheckoutUI() {
+            const plan = VIP_PLANS[state.selectedVipPlan];
+            const amount = plan.prices[state.vipPayMethod];
+            document.getElementById('vipSelectedPlanLabel').textContent = plan.name;
+            document.getElementById('vipSelectedAmountBadge').textContent = `${amount} ${state.vipPayMethod.toUpperCase()}`;
+            
+            let html = '';
+            if (state.vipPayMethod === 'movil') html = `<div class="bg-[#070913] p-3 rounded-xl border border-amber-500/30 text-xs"><p class="text-gray-400 font-bold mb-1">Móvil:</p><div class="flex justify-between bg-black/50 p-2 rounded"><span class="font-gamer text-amber-400 protected-field">${FIXED_CONFIG.MOBILE_NUMBER}</span><button type="button" onclick="window.copyValue('${FIXED_CONFIG.MOBILE_NUMBER}')" class="text-amber-300 font-bold">Copiar</button></div></div>`;
+            else if (state.vipPayMethod === 'banco') html = `<div class="bg-[#070913] p-3 rounded-xl border border-amber-500/30 text-xs space-y-2"><p class="text-gray-400 font-bold">Tarjeta:</p><div class="flex justify-between bg-black/50 p-2 rounded"><span class="font-gamer text-amber-400 protected-field">${FIXED_CONFIG.BANK_CARD}</span><button type="button" onclick="window.copyValue('${FIXED_CONFIG.BANK_CARD}')" class="text-amber-300 font-bold">Copiar</button></div></div>`;
+            else html = `<div class="bg-[#070913] p-3 rounded-xl border border-emerald-500/30 text-xs"><p class="text-gray-400 font-bold mb-1">USDT TRC20 Wallet:</p><div class="flex justify-between bg-black/50 p-2 rounded gap-2"><span class="font-mono text-emerald-400 break-all protected-field">${FIXED_CONFIG.USDT_WALLET}</span><button type="button" onclick="window.copyValue('${FIXED_CONFIG.USDT_WALLET}')" class="text-emerald-300 font-bold shrink-0">Copiar</button></div></div>`;
+            document.getElementById('vipPaymentInstructionsBox').innerHTML = html;
+        }
+
+        window.handleVipScreenshotUpload = async function(event) {
+            const file = event.target.files[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            try {
+                state.vipScreenshotBase64 = await compressImageFile(file);
+                document.getElementById('vipScreenshotPreview').src = state.vipScreenshotBase64;
+                document.getElementById('vipUploadPlaceholder').classList.add('hidden');
+                document.getElementById('vipPreviewContainer').classList.remove('hidden');
+                document.getElementById('submitVipBtn').disabled = false;
+            } catch(_) {}
+        };
+
+        window.submitVipRequest = async function() {
+            const txId = document.getElementById('vipTxIdInput').value.trim();
+            if (!txId || !state.vipScreenshotBase64) return;
+            const plan = VIP_PLANS[state.selectedVipPlan];
+            const amount = plan.prices[state.vipPayMethod];
+            const reqId = `VIP-${Date.now()}`;
+            const docData = {
+                id: reqId,
+                username: state.currentUser,
+                days: plan.days,
+                planName: plan.name,
+                amount: `${amount} ${state.vipPayMethod.toUpperCase()}`,
+                transferId: txId,
+                screenshot: state.vipScreenshotBase64,
+                status: 'Pendiente',
+                dismissedByAdmin: false,
+                createdAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(db, 'vip_requests', reqId), docData);
+                document.getElementById('vipTxIdInput').value = '';
+                state.vipScreenshotBase64 = null;
+                document.getElementById('submitVipBtn').disabled = true;
+                showInfoModal('Solicitud VIP Enviada', 'Tu solicitud ha sido enviada al administrador.');
+                pushAnimatedToast('Solicitud VIP', 'Membresía enviada para verificación.', 'fa-crown text-yellow-300');
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        function renderVipSection() {
+            const vipRecord = state.vipUsersMap[state.currentUser.toLowerCase()];
+            const active = isCurrentUserVip();
+            const card = document.getElementById('vipCurrentStatusCard');
+            if (active && vipRecord) {
+                const expDate = new Date(Number(vipRecord.expiresAt)).toLocaleDateString();
+                card.innerHTML = `<div class="flex items-center gap-2.5"><span class="vip-badge-anim px-2.5 py-1 rounded-full text-xs font-gamer font-black inline-flex items-center gap-1"><i class="fa-solid fa-crown"></i> VIP ACTIVO</span><div><p class="text-xs font-bold text-white">@${state.currentUser}</p><p class="text-[11px] text-emerald-300">Válido hasta: ${expDate}</p></div></div><span class="text-xs font-bold text-amber-300">0% Comisión</span>`;
+            } else {
+                card.innerHTML = `<div><p class="text-xs font-bold text-gray-200">@${state.currentUser}</p><p class="text-[11px] text-gray-400">Sin membresía VIP activa.</p></div><span class="text-xs font-bold text-cyan-300">Elige un plan</span>`;
+            }
+        }
+
+        // Notificaciones del usuario
+        function renderUserNotifications() {
+            const me = state.currentUser.toLowerCase();
+            const myOrders = state.orders.filter(o => o.telegramUser.toLowerCase() === me).map(o => ({
+                type: 'COMPRA TIENDA', title: o.offerTitle, subtitle: `ID FF: ${o.playerId} • ${o.price}`, status: o.status, createdAt: o.createdAt || 0
+            }));
+            const myVips = state.vipRequests.filter(v => v.username.toLowerCase() === me).map(v => ({
+                type: 'MEMBRESÍA VIP', title: v.planName, subtitle: `TX: ${v.transferId}`, status: v.status, createdAt: v.createdAt || 0
+            }));
+            const myP2p = state.p2pOffers.filter(p => p.sellerUsername.toLowerCase() === me || (p.buyerUsername && p.buyerUsername.toLowerCase() === me)).map(p => ({
+                type: 'OFERTA P2P', title: `${p.diamonds} 💎 → ${p.amountToReceive} ${p.currency}`, subtitle: `Estado: ${p.status}`, status: p.status === 'open' ? 'Pendiente' : 'Aprobado', createdAt: p.createdAt || 0
+            }));
+
+            const all = [...myOrders, ...myVips, ...myP2p].sort((a,b) => b.createdAt - a.createdAt);
+            const badge = document.getElementById('userNotifBadge');
+            if (all.length > 0) { badge.textContent = String(all.length); badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
+
+            const container = document.getElementById('userNotificationsList');
+            if (!container) return;
+
+            if (all.length === 0) {
+                container.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center text-gray-400 text-sm"><i class="fa-regular fa-bell-slash text-2xl mb-2 text-amber-400 block"></i> No tienes notificaciones recientes.</div>`;
+                return;
+            }
+
+            container.innerHTML = all.map(i => `
+                <div class="glass-panel border-white/10 rounded-2xl p-3.5 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-gamer font-bold text-cyan-300">${i.type}</span>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${i.status}</span>
+                    </div>
+                    <p class="font-gamer text-sm font-extrabold text-white">${i.title}</p>
+                    <p class="text-[11px] text-gray-400">${i.subtitle}</p>
+                </div>
+            `).join('');
+        }
+
+        // Panel Admin
+        window.openAdminPanel = () => { if (state.isAdmin) { renderAdminPanel(); document.getElementById('adminPanelModal').classList.remove('hidden'); } };
+        window.closeAdminPanel = () => document.getElementById('adminPanelModal').classList.add('hidden');
+
+        window.updateOrderStatus = async (id, status) => { await updateDoc(doc(db, 'store_orders', id), { status }); };
+        window.dismissAdminNotification = async (col, id) => { await updateDoc(doc(db, col, id), { dismissedByAdmin: true }); };
+        window.decideP2pTransaction = async (id, app) => { await updateDoc(doc(db, 'p2p_offers', id), { status: app ? 'Aprobado' : 'Rechazado' }); };
+        window.decideVipRequest = async (id, app) => {
+            const req = state.vipRequests.find(v => v.id === id);
+            await updateDoc(doc(db, 'vip_requests', id), { status: app ? 'Aprobado' : 'Denegado' });
+            if (app && req) {
+                const expires = Date.now() + Number(req.days) * 86400000;
+                await setDoc(doc(db, 'vip_users', req.username.toLowerCase()), { username: req.username, expiresAt: expires, updatedAt: Date.now() });
+            }
+        };
+
+        // Función para limpiar completamente la base de datos (Reset total)
+        window.resetEntireDatabaseSystem = async function() {
+            if (!confirm('¿Estás seguro de limpiar y borrar todas las compras, órdenes, ofertas y notificaciones del sistema?')) return;
+            try {
+                const batch = writeBatch(db);
+                const cols = ['store_orders', 'p2p_offers', 'vip_requests', 'global_chat', 'private_messages', 'vip_users'];
+                for (const c of cols) {
+                    const snap = await getDocs(collection(db, c));
+                    snap.forEach(d => batch.delete(d.ref));
+                }
+                await batch.commit();
+                showInfoModal('Sistema Limpiado', 'Todas las cuentas, compras y notificaciones han sido reseteadas a cero.');
+                document.getElementById('adminPanelModal').classList.add('hidden');
+            } catch(err) { showInfoModal('Error', err.message); }
+        };
+
+        function updateAdminBadge() {
+            const count = state.orders.filter(o => !o.dismissedByAdmin && o.status === 'Pendiente').length +
+                          state.vipRequests.filter(v => !v.dismissedByAdmin && v.status === 'Pendiente').length +
+                          state.p2pOffers.filter(p => !p.dismissedByAdmin && p.status === 'open').length;
+            document.getElementById('adminBadge').textContent = String(count);
+        }
+
+        function renderAdminPanel() {
+            const orders = state.orders.filter(o => !o.dismissedByAdmin);
+            const p2p = state.p2pOffers.filter(p => !p.dismissedByAdmin);
+            const vip = state.vipRequests.filter(v => !v.dismissedByAdmin);
+
+            document.getElementById('adminOrdersCount').textContent = String(orders.length);
+            document.getElementById('adminP2pCount').textContent = String(p2p.length);
+            document.getElementById('adminVipCount').textContent = String(vip.length);
+
+            document.getElementById('adminOrdersList').innerHTML = orders.length === 0 ? '<p class="text-xs text-gray-500 bg-[#101424] p-3 rounded-xl">Sin órdenes.</p>' : orders.map(o => `
+                <div class="bg-[#101424] border border-white/10 rounded-xl p-3 space-y-2 text-xs">
+                    <div class="flex justify-between"><strong class="text-amber-300">@${o.telegramUser} • ${o.offerTitle}</strong><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${o.status}</span></div>
+                    <p>ID FF: ${o.playerId} | Monto: ${o.price}</p>
+                    ${o.screenshot ? `<img src="${o.screenshot}" class="max-h-40 rounded bg-black">` : ''}
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="updateOrderStatus('${o.id}', 'Aprobado')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 rounded font-bold">Aceptar</button>
+                        <button onclick="updateOrderStatus('${o.id}', 'Rechazado')" class="flex-1 bg-red-600 hover:bg-red-500 text-white py-1.5 rounded font-bold">Rechazar</button>
+                        <button onclick="dismissAdminNotification('store_orders', '${o.id}')" class="px-3 bg-white/10 rounded text-gray-300"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('adminP2pList').innerHTML = p2p.length === 0 ? '<p class="text-xs text-gray-500 bg-[#101424] p-3 rounded-xl">Sin ofertas P2P.</p>' : p2p.map(p => `
+                <div class="bg-[#101424] border border-white/10 rounded-xl p-3 space-y-2 text-xs">
+                    <div class="flex justify-between"><strong class="text-cyan-300">@${p.sellerUsername}</strong><span>${p.status}</span></div>
+                    <p>${p.diamonds} 💎 por ${p.amountToReceive} ${p.currency} → ${p.sellerDestination}</p>
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="decideP2pTransaction('${p.id}', true)" class="flex-1 bg-emerald-600 text-white py-1.5 rounded font-bold">Aceptar</button>
+                        <button onclick="decideP2pTransaction('${p.id}', false)" class="flex-1 bg-red-600 text-white py-1.5 rounded font-bold">Rechazar</button>
+                        <button onclick="dismissAdminNotification('p2p_offers', '${p.id}')" class="px-3 bg-white/10 rounded text-gray-300"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('adminVipList').innerHTML = vip.length === 0 ? '<p class="text-xs text-gray-500 bg-[#101424] p-3 rounded-xl">Sin solicitudes VIP.</p>' : vip.map(v => `
+                <div class="bg-[#101424] border border-white/10 rounded-xl p-3 space-y-2 text-xs">
+                    <div class="flex justify-between"><strong class="text-yellow-300">@${v.username} • ${v.planName}</strong><span>${v.status}</span></div>
+                    <p>Pago: ${v.amount} | TX: ${v.transferId}</p>
+                    ${v.screenshot ? `<img src="${v.screenshot}" class="max-h-40 rounded bg-black">` : ''}
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="decideVipRequest('${v.id}', true)" class="flex-1 bg-emerald-600 text-white py-1.5 rounded font-bold">Aceptar</button>
+                        <button onclick="decideVipRequest('${v.id}', false)" class="flex-1 bg-red-600 text-white py-1.5 rounded font-bold">Denegar</button>
+                        <button onclick="dismissAdminNotification('vip_requests', '${v.id}')" class="px-3 bg-white/10 rounded text-gray-300"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Sincronización en tiempo real perfecta
+        function initRealtimeSubscriptions() {
+            const errHandler = () => {
+                state.cloudConnected = false;
+                document.getElementById('syncStatusBadge').className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-bold';
+                document.getElementById('syncStatusText').textContent = 'Conectando...';
+            };
+
+            onSnapshot(collection(db, 'p2p_offers'), snap => {
+                state.cloudConnected = true;
+                document.getElementById('syncStatusBadge').className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold';
+                document.getElementById('syncStatusText').textContent = 'Sincronizado';
+                const items = []; snap.forEach(d => items.push(d.data()));
+                state.p2pOffers = items.sort((a,b)=>b.createdAt-a.createdAt);
+                updateAdminBadge();
+                renderUserNotifications();
+                if (state.section === 'p2p') renderP2pSection();
+                if (state.isAdmin) renderAdminPanel();
+            }, errHandler);
+
+            onSnapshot(collection(db, 'store_orders'), snap => {
+                state.cloudConnected = true;
+                const items = []; snap.forEach(d => items.push(d.data()));
+                state.orders = items.sort((a,b)=>b.createdAt-a.createdAt);
+                updateAdminBadge();
+                renderUserNotifications();
+                if (state.isAdmin) renderAdminPanel();
+            }, errHandler);
+
+            onSnapshot(collection(db, 'vip_requests'), snap => {
+                state.cloudConnected = true;
+                const items = []; snap.forEach(d => items.push(d.data()));
+                state.vipRequests = items.sort((a,b)=>b.createdAt-a.createdAt);
+                updateAdminBadge();
+                renderUserNotifications();
+                if (state.isAdmin) renderAdminPanel();
+            }, errHandler);
+
+            onSnapshot(collection(db, 'vip_users'), snap => {
+                const map = {}; snap.forEach(d => { const data = d.data(); map[data.username.toLowerCase()] = data; });
+                state.vipUsersMap = map;
+                updateUserHeaderUI();
+                if (state.section === 'vip') renderVipSection();
+            }, errHandler);
+
+            onSnapshot(collection(db, 'global_chat'), snap => {
+                const items = []; snap.forEach(d => items.push(d.data()));
+                state.globalMessages = items;
+                renderGlobalChat();
+            }, errHandler);
+
+            onSnapshot(collection(db, 'private_messages'), snap => {
+                const items = []; snap.forEach(d => items.push(d.data()));
+                state.privateMessages = items;
+                if (state.activeChatOfferId) renderPrivateChat();
+            }, errHandler);
+        }
+
+        function updateUserHeaderUI() {
+            const isVip = isCurrentUserVip();
+            document.getElementById('userDisplayLabel').textContent = `@${state.currentUser}`;
+            document.getElementById('headerVipBadge').classList.toggle('hidden', !isVip);
+            document.getElementById('adminBtn').classList.toggle('hidden', !state.isAdmin);
+        }
+
+        function initIdentity() {
+            const tg = window.Telegram && window.Telegram.WebApp;
+            if (tg) {
+                try { tg.ready(); tg.expand(); } catch(_) {}
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    state.currentUser = normalizeUsername(tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name);
+                }
+            }
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('user')) state.currentUser = normalizeUsername(params.get('user'));
+            if (state.currentUser.toLowerCase() === FIXED_CONFIG.ADMIN_USERNAME.toLowerCase() || params.get('admin') === FIXED_CONFIG.ADMIN_USERNAME) {
+                state.isAdmin = true;
+            }
+            updateUserHeaderUI();
+        }
+
+        // Arranque
+        initIdentity();
+        setPaymentMethod('movil');
+        selectVipPlan('30');
+        initRealtimeSubscriptions();
+    </script>
+</body>
+</html>
